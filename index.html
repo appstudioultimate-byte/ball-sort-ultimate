@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Ball Sort Ultimate — Color Puzzle</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
   <!-- Poki SDK v2 (Safe fallback if offline or outside Poki) -->
   <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js" defer></script>
   <style>
@@ -1036,6 +1038,8 @@
     <!-- ================= HOME SCREEN ================= -->
     <section id="homeScreen" class="screen active">
       <div class="home-card">
+
+        <img src="logo.png" alt="Ball Sort Logo" style="width:84px; height:84px; border-radius:20px; margin-bottom:12px; border:2px solid rgba(250,204,21,0.7); box-shadow:0 10px 24px rgba(0,0,0,0.45);" />
         <div class="brand-title">BALL SORT</div>
         <div class="brand-badge">ULTIMATE</div>
 
@@ -2747,8 +2751,11 @@
 
       // Full Desktop Keyboard Support
       window.addEventListener("keydown", (e) => {
-        SoundEngine.ensureCtx();
+        if (e.ctrlKey || e.altKey || e.metaKey || e.key.startsWith("F")) return;
         const key = e.key.toLowerCase();
+        if (["enter", " ", "z", "h", "r", "t", "m", "escape", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key) || /^[0-9]$/.test(key)) {
+          SoundEngine.ensureCtx();
+        }
 
         // Prevent arrow/space scroll inside Poki iframe
         if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) {
