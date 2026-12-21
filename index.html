@@ -349,6 +349,8 @@
       justify-content: center;
       padding: 12px 6px;
       position: relative;
+      overflow-y: auto;
+      overflow-x: hidden;
     }
 
     #tubesGrid {
@@ -2041,35 +2043,38 @@
       }
 
       function computeOptimalTubeMetrics(count) {
-        const rect = els.boardStage.getBoundingClientRect();
-        const availW = Math.max(260, rect.width - 16);
-        const availH = Math.max(220, rect.height - 24);
-        const aspect = 0.31; // width / height
-        const gapX = availW < 480 ? 12 : 18;
-        const gapY = availH < 420 ? 22 : 34;
+  const rect = els.boardStage.getBoundingClientRect();
+  const availW = Math.max(260, rect.width - 14);
+  const availH = Math.max(220, rect.height - 20);
+  const aspect = 0.31;
+  const isNarrow = availW < 480;
+  const gapX = count > 16 ? 8 : (isNarrow ? 10 : 16);
+  const gapY = count > 16 ? 18 : (availH < 420 ? 22 : 32);
 
-        let bestCols = 1;
-        let bestW = 0;
+  let bestCols = Math.min(count, 4);
+  let bestW = 0;
 
-        // Enforce clean row distributions for visual balance
-        const maxCols = Math.min(count, availW > availH ? 9 : 6);
-        for (let c = 1; c <= maxCols; c++) {
-          const r = Math.ceil(count / c);
-          if (r > 3) continue;
-          const wSpace = availW - (c - 1) * gapX;
-          const hSpace = availH - (r - 1) * gapY;
-          if (wSpace <= 0 || hSpace <= 0) continue;
-          const w = Math.min(wSpace / c, (hSpace / r) * aspect);
-          if (w > bestW) {
-            bestW = w;
-            bestCols = c;
-          }
-        }
+  const maxCols = Math.min(count, availW > availH ? 9 : 7);
+  const maxRows = count > 18 && isNarrow ? 4 : 3;
 
-        const tubeW = Math.max(38, Math.min(bestW, 74));
-        const tubeH = tubeW / aspect;
-        return { cols: bestCols, tubeW, tubeH, gapX, gapY };
-      }
+  for (let c = 1; c <= maxCols; c++) {
+    const r = Math.ceil(count / c);
+    if (r > maxRows) continue;
+    const wSpace = availW - (c - 1) * gapX;
+    const hSpace = availH - (r - 1) * gapY;
+    if (wSpace <= 0 || hSpace <= 0) continue;
+    const w = Math.min(wSpace / c, (hSpace / r) * aspect);
+    if (w > bestW) {
+      bestW = w;
+      bestCols = c;
+    }
+  }
+
+  const minTubeW = count > 16 ? 32 : 38;
+  const tubeW = Math.max(minTubeW, Math.min(bestW, 74));
+  const tubeH = tubeW / aspect;
+  return { cols: bestCols, tubeW, tubeH, gapX, gapY };
+}
 
       function getCurrentTier() {
         return Math.floor((state.level - 1) / 15) % 3;
